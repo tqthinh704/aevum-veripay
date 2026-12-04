@@ -1,0 +1,9 @@
+node_modules/
+contracts/cache/
+contracts/artifacts/
+contracts/.env
+web/dist/
+web/.env
+web/.env.local
+.DS_Store
+Thumbs.db

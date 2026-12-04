@@ -1,0 +1,16 @@
+{
+  "name": "aevum-veripay-contracts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AevumVeriPay: Confirmation of Payee, programmable stablecoin invoicing & escrow, and gasless EIP-3009 settlement for tUSD8 on QDay Aevum Testnet (Chain 44005).",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:aevum": "hardhat run scripts/deploy.js --network aevum"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "dotenv": "^16.4.5",
+    "hardhat": "^2.22.15"
+  }
+}
