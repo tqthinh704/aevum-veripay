@@ -1,92 +1,69 @@
-# AevumVeriPay — CoP, Time-Locked Escrow, Gasless `tUSD8` & Scoped AI Agent Mandates on QDay Aevum
+# AevumVeriPay · VN → Singapore → China
 
-**DoraHacks — QDay Aevum Builder Challenge #1 (`$1,500 USDT`, December 2026)**
+AevumVeriPay models an operational gap in small-lot cross-border purchasing: the Vietnam entity may confirm a customer receipt before funds can move to its Singapore entity, while the Singapore treasury must earmark matching liquidity immediately. The Singapore entity pays the China vendor; the vendor reports the factory payment; logistics then attest each contracted shipment checkpoint. At each outflow, Confirmation of Payee binds a human-readable recipient to a registered wallet. Refunds can split across the customer, factory, and cost recipients while preserving that check.
 
-`AevumVeriPay` eliminates three structural failures in programmable stablecoin commerce—irreversible wrong-address transfers, pre-delivery settlement risk, and runaway prompt-injected AI agent spending—by combining:
+This is a technical testnet model. VN receipt, actual bank transfers, commercial evidence, customs documents, and logistics attestations remain off-chain inputs. It does not represent a bank, payment provider, licensed remittance service, FX service, or legal/compliance opinion. Demo names and balances are fictional.
 
-1. **On-Chain Confirmation of Payee (CoP) Shield:** Human-readable `@handle` bindings (`keccak256(handle) -> (wallet, displayName)`) verified client-side and **enforced inside the Solidity contract** (`PayeeMismatch` revert guard) before any `tUSD8` moves.
-2. **Front-Run-Proof Gasless EIP-3009 Settlement (`receiveWithAuthorization`):** Payers sign an EIP-712 `ReceiveWithAuthorization` bound to `AevumVeriPay.authorizationNonce(invoiceId)` (preventing front-running and cross-invoice replay), while `/api/relay` simulates via `eth_call` and pays `tQDAY` gas.
-3. **Scoped AI Agent Spending Mandates (Least Privilege):** Owners grant on-chain agent mandates enforcing `maxPerTx`, `maxTotalSpend`, `expiresAt`, and `allowedPayeeHandleHash`, plus an owner **1-click instant kill-switch (`revokeAgentMandate`)** and an interactive Prompt-Injection Red-Team Simulator.
-4. **Time-Locked Stablecoin Escrow:** Supports instant checkout and escrow flows (`OPEN -> ESCROWED -> SETTLED / DISPUTED / REFUNDED`) with payer early release, timelocked auto-release, dispute freeze, and merchant refund.
-5. **QDay Aevum Native Compliance:** Compiled cleanly with Solidity `0.8.24` (`evmVersion: "shanghai"`, audited for zero Cancun opcodes `TLOAD`/`TSTORE`/`MCOPY`) and paired with a **chunked log indexer (`<= 950` blocks/query)** matching QDay RPC's 1,000-block `eth_getLogs` limit.
+## Business flow
 
----
+1. `VN_ENTITY` attests the customer receipt and a reference hash.
+2. Before VN funds arrive in Singapore, `SG_TREASURY` locks the order amount from its prefund balance. The dashboard displays that advance explicitly.
+3. Singapore pays the registered CN vendor. The vendor records the factory payment percentage (100% by default, with contract exceptions).
+4. `LOGISTICS` attests only the milestones declared by the order, in order: `FIRST_MILE`, `CN_DOMESTIC`, `AT_CN_BORDER`, `CN_CUSTOMS_CLEARED`, `VN_CUSTOMS_CLEARED`, `VN_WAREHOUSE`, `LAST_MILE_DELIVERED`.
+5. Refund windows derive from the attested progress: before FIRST_MILE, full refund and zero fee; after FIRST_MILE and before CN customs, full goods refund with the contracted first-mile fee bearer; after CN customs but before VN customs, full goods plus evidenced customs costs, approved by SG Treasury and OPS; after VN customs, refund is closed with `RefundWindowClosed`.
+6. Every refund line contains a registered payee handle, amount, and kind. Goods must sum to the full order principal; stage 3 customs lines require evidence and stay within the order limit. Execution re-resolves each handle through the existing CoP registry. After vendor settlement, execution pulls the refund amount back from the vendor using its token allowance before paying recipients.
 
-## Architecture & Settlement Flows
+## Architecture
 
-```mermaid
-flowchart LR
-  Payer[Payer / AI Agent UI] -->|1. CoP Check verifyPayee| Contract[AevumVeriPay.sol<br/>EVM Shanghai · 44005]
-  Payer -->|2a. Sign EIP-712 ReceiveWithAuthorization| Relayer[/api/relay Node Server<br/>staticCall + rate-limit/]
-  Relayer -->|2b. payInvoiceWithAuthorization| Contract
-  Contract -->|3. tUSD8.receiveWithAuthorization| tUSD8[tUSD8 Contract<br/>0x4565...3483]
-  Contract -->|Instant| Merchant[Merchant Wallet]
-  Contract -->|Escrow Hold| Escrow[Contract Escrow Vault]
+- `contracts/src/AevumVeriPay.sol`: retains the existing CoP registry, EIP-3009 tUSD8 authorization, escrow, and agent mandates; adds roles `VN_ENTITY`, `SG_TREASURY`, `VENDOR`, `LOGISTICS`, `OPS` and cross-border orders/refunds.
+- `contracts/src/MockUSD8.sol`: local-only token matching the tUSD8 6-decimal and EIP-3009 surface used in Hardhat tests.
+- Solidity `0.8.24`, optimizer enabled, `evmVersion: shanghai`. Local Hardhat and localhost JSON-RPC use chain ID `44005`; the real QDay testnet also reports `44005`. No Cancun opcodes are present in the compiled contract bytecode.
+- `web/xborder.html`: standalone order dashboard. Shows seven milestone checkpoints, four refund stages, VN/SG/vendor/refund amounts, editable multi-recipient proposals, CoP binding status, and approval rules.
+- `contracts/scripts/seed-local.js` and root `demo-local.js`: deploy local mocks, seed all four scenarios with local chain transactions, then serve the built UI.
+
+## Run locally
+
+**Walkthrough (unlisted, 29 seconds, English subtitles):** [AevumVeriPay cross-border CoP demo](https://youtu.be/lHDm80SrF4E)
+
+Install dependencies once:
+
+```powershell
+cd contracts; npm ci
+cd ..\web; npm ci; npm run build
+cd ..
 ```
 
-### Gasless EIP-3009 Sequence (`ReceiveWithAuthorization`)
+Start a fresh local chain (chain ID 44005), deploy and seed four scenarios, and serve the dashboard:
 
-```mermaid
-sequenceDiagram
-  participant User as Payer (0 tQDAY required)
-  participant Relay as /api/relay (Simulates + Rate-Limits)
-  participant VP as AevumVeriPay.sol
-  participant Token as tUSD8 (44005)
-  User->>VP: Read authorizationNonce(invoiceId)
-  User->>Relay: POST signed ReceiveWithAuthorization (to=VP, nonce)
-  Relay->>VP: staticCall pre-flight simulation
-  Relay->>VP: payInvoiceWithAuthorization(...)
-  VP->>Token: receiveWithAuthorization(from=User, to=VP, nonce)
-  VP-->>Merchant: Settle tUSD8 (or hold in Escrow)
+```powershell
+npm run demo:local
 ```
 
----
+Open `http://127.0.0.1:3000/xborder.html`. RPC: `http://127.0.0.1:8545`. Stop the process with Ctrl+C. Hardhat's standard local test accounts and keys are only for this local chain; never fund them or reuse them on a public network.
 
-## QDay Aevum Testnet Parameters & Quirk Mitigations
+Run Solidity tests and Shanghai opcode audit:
 
-| Parameter | Value | Mitigation Built Into AevumVeriPay |
-|---|---|---|
-| Chain ID | `44005` (`0xabe5`) | Configured across `hardhat.config.js`, `server.mjs`, and 1-click MetaMask/Rabby switcher |
-| RPC URL | `https://rpc-test.qday.info` | Native HTTP JSON-RPC (`eth_getLogs` limited to 1,000 blocks -> `getLogsChunked(..., 950)`) |
-| `tUSD8` Address | `0x456569838f1d43009A91ebA4263147Afd7233483` | 6 decimals; EIP-712 domain `name="tUSD8"`, `version="2"`; `receiveWithAuthorization` |
-| EVM Version | **Shanghai** | `solc 0.8.24` (`evmVersion: "shanghai"`) + automated bytecode check for `0x5c`/`0x5d`/`0x5e` |
-
----
-
-## API Reference (`web/server.mjs`)
-
-- **`GET /api/health`:** Returns relayer readiness and Aevum RPC chain metadata.
-- **`GET /api/config`:** Returns public `veripayAddress`, `deployBlock`, `tusd8Address`, and public `relayerAddress` (reads `contracts/deployments/aevum.json` if present; never exposes secrets).
-- **`POST /api/relay`:** Validates `invoiceId`, checks `OPEN` status and `authorizationNonce(invoiceId)`, blocks Anvil default keys on `44005`, enforces 10 req/min/IP sliding window, runs `staticCall` pre-flight simulation, and broadcasts `payInvoiceWithAuthorization`.
-
----
-
-## Utility, Business Model & Mainnet Roadmap
-
-- **Target Users:** Cross-border B2B SaaS merchants, freelance escrow marketplaces, and AI-agent operators executing autonomous stablecoin micropayments without handing agents raw wallet keys.
-- **Monetization:** Zero fees on standard wallet transfers; optional `0.10%–0.25%` relayer convenience spread on gasless `ReceiveWithAuthorization` settlements and enterprise multi-agent mandate auditing dashboards.
-- **Mainnet Path:** Audited OpenZeppelin/formal invariants verification -> blockscout contract verification upon QDay mainnet launch -> hardware-backed KMS relayer + Redis distributed rate limiter.
-
----
-
-## Quick Reproduction
-
-```bash
-# 1. Run all 18 contract tests + Shanghai bytecode opcode audit
-cd contracts
-npm install
-npx hardhat test
-
-# 2. Build & run frontend + relayer
-cd ../web
-npm install
-npm run build
-npm start
-# Open http://127.0.0.1:3000
-
-# 3. Deploy to Aevum Testnet (44005) & generate live E2E tx proof
-cd ../contracts
-# Add TESTNET-ONLY DEPLOYER_PRIVATE_KEY to contracts/.env
-npx hardhat run scripts/deploy.js --network aevum
-npx hardhat run scripts/live_e2e_aevum.js --network aevum
+```powershell
+cd contracts; npm test
 ```
+
+Build the UI:
+
+```powershell
+cd web; npm run build
+```
+
+Deploy to QDay testnet only with a dedicated disposable testnet signer and funded tQDAY. The current `scripts/deploy.js` deploys the base token-integrated AevumVeriPay contract; role assignment and CoP setup must be performed for the deployment before using cross-border methods. Never use a production key.
+
+## Current scope and limitations
+
+- The dashboard's fictional sample scenarios are explanatory UI states; the contract tests and local seed script exercise real transactions against Hardhat. The UI editor validates its displayed sample registry client-side; it does not submit refund transactions.
+- VN receipt and transfer settlement evidence are attestations, not independently verified bank statements or cross-border wire confirmation.
+- A post-vendor refund requires the vendor to approve the pull-back amount. A live deployment needs operational recovery agreements and a contract-specific custody/reconciliation review.
+- Stage 2 requires first-mile fee lines to equal the declared fee. A customer-borne fee reduces the customer's goods refund by that amount; vendor/company-borne fees preserve the full goods refund and are recovered from the vendor or SG Treasury allowance. Carrier-side settlement remains an off-chain commercial obligation. Customs cost lines are proof-hash gated.
+- The local token is a mock. The real tUSD8 token is used only in a dedicated live deployment and must not be replaced by mock tokens on 44005.
+- Do not infer licensing, legality, foreign-exchange compliance, or banking status from the demo.
+
+## Component licences
+
+See [`NOTICE.md`](./NOTICE.md) for dependency attributions. Core contract and UI source are MIT licensed. No paid API is used. Video recording uses the already-running Edge CDP session and ffmpeg.

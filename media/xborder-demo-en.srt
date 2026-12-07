@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:04,000
+A fictional VN order is reported received. Singapore earmarks the matching funds before remittance settles.
+
+2
+00:00:04,000 --> 00:00:08,000
+Happy path: SG pays the CN vendor, factory payment is recorded, and all seven logistics milestones complete.
+
+3
+00:00:08,000 --> 00:00:12,000
+Stage 1: freeze before FIRST_MILE and return the full principal with zero fees.
+
+4
+00:00:12,000 --> 00:00:16,000
+Stage 2: a CN border incident triggers the goods refund; the order records its first-mile fee bearer.
+
+5
+00:00:16,000 --> 00:00:20,000
+Stage 3: customs costs have evidence and are split across three registered recipients.
+
+6
+00:00:20,000 --> 00:00:23,000
+Confirmation of Payee blocks an outdated account binding before any refund can proceed.
+
+7
+00:00:23,000 --> 00:00:29,000
+After restoring the registered account, the proposal is ready for Singapore Treasury and Operations approval.

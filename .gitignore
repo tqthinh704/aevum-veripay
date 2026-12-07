@@ -7,3 +7,4 @@ web/.env
 web/.env.local
 .DS_Store
 Thumbs.db
+media/frames/

@@ -23,7 +23,11 @@ module.exports = {
   },
   networks: {
     hardhat: {
-      chainId: 31337,
+      chainId: 44005,
+    },
+    localhost: {
+      url: "http://127.0.0.1:8545",
+      chainId: 44005,
     },
     aevum: {
       url: process.env.AEVUM_RPC_URL || "https://rpc-test.qday.info",

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import CrossBorder from "./CrossBorder.jsx";
 import { ethers } from "ethers";
 import {
   AEVUM_CHAIN_HEX,
@@ -620,6 +621,9 @@ export default function App() {
       <div className="banner info" style={{ marginBottom: 14 }}>{statusLog}</div>
 
       <div className="tabs">
+        <button className={`tab-btn ${tab === "xborder" ? "active" : ""}`} onClick={() => setTab("xborder")}>
+          Cross-Border Order Flow
+        </button>
         <button className={`tab-btn ${tab === "checkout" ? "active" : ""}`} onClick={() => setTab("checkout")}>
           1. Pay &amp; CoP Checkout
         </button>
@@ -633,6 +637,8 @@ export default function App() {
           4. On-Chain Audit Trail (44005)
         </button>
       </div>
+
+      {tab === "xborder" && <CrossBorder />}
 
       {tab === "checkout" && (
         <>
