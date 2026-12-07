@@ -1,0 +1,28 @@
+{
+  "generatedAt": "2026-12-07T04:19:42.612Z",
+  "chainId": 31337,
+  "tokenAddr": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "veripayAddr": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+  "merchantBalFormatted": "0.35",
+  "runtimeBytecodeBytes": 12010,
+  "txBlocks": {
+    "registerPayee": 4,
+    "grantAgentMandate": 5,
+    "createInvoice1": 6,
+    "payInvoiceWithAuthorization": 7,
+    "releaseEscrow": 8,
+    "createInvoice2": 10,
+    "payInvoiceAsAgent": 11,
+    "revokeAgentMandate": 12
+  },
+  "txs": {
+    "registerPayee": "0x2a71fdd384c9ad43b6dd7e5e5825a1f6162899a47c17047105cc344ed78d0c26",
+    "grantAgentMandate": "0x732528e77d424b9a9a918333e62052b0f1355fc43535ee5a19d33c1fad19b67a",
+    "createInvoice1": "0xad8a2bbfad9e460f44c17dbd1ed1cabfe785eea3045a9bdf7d388958ae2be650",
+    "payInvoiceWithAuthorization": "0xfe7b6cda7c3dd15fd5852fa8fea858399c078c6b30a278f9a95b0dc32d8849d5",
+    "releaseEscrow": "0x44bd1688cf881debb966ce902fa042eccbfec4e524b49bd52d819e7f5d1f95dc",
+    "createInvoice2": "0x14e3ab4dbc363d1a1d732532e62cbcaf978add1dea399220e1e23742ea615bdf",
+    "payInvoiceAsAgent": "0xa983f2a5644b229999ab336810fde1a2081ca25ca569b790c45735fc5eb2a065",
+    "revokeAgentMandate": "0xff26b26164c764de254c870efda55cae19d9372fe621609a23c474b42def2683"
+  }
+}

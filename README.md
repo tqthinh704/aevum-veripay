@@ -69,6 +69,22 @@ sequenceDiagram
 
 ---
 
+## Testnet status + how to verify locally
+
+**QDay Aevum testnet (chain 44005) is currently blocked by the exhausted faucet.** The deployer wallet and both official faucet contracts were observed at zero test tokens on 2026-12-07; therefore this repository does not claim a live testnet deployment. The local proof uses a fresh Hardhat node on chain ID `31337`, the repository's `MockUSD8`, and Hardhat's public development accounts only. Never send real assets to those accounts or use their keys on a public network.
+
+From `contracts/`, run the full contract suite and then start a disposable local node, deploy both contracts, execute the eight-transaction payment flow, and save transaction receipts/logs:
+
+```bash
+npm ci
+npm test
+npm run demo:local
+```
+
+`npm run demo:local` runs the contract E2E followed by a headless Playwright capture and FFmpeg encode. It verifies chain ID `31337`, deploys both contracts, and writes `artifacts/local-e2e/transactions.json` plus `artifacts/local-e2e/run.log` (generated local evidence). The video reads that fresh JSON, displays the deployed addresses and all eight local transaction hashes, and writes `demo/aevum-veripay-local-e2e.mp4` plus the English subtitle file `demo/aevum-veripay-local-e2e.en.srt`. Run `npm run local:e2e` and `npm run local:video` separately if you want to inspect each step.
+
+This local deployment demonstrates contract behavior and reproducibility only. It is not a QDay testnet deployment and its local transaction hashes are not explorer-verifiable. A live 44005 deployment still requires faucet funds and a separately recorded live E2E run.
+
 ## Quick Reproduction
 
 ```bash

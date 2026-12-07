@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AevumVeriPay · Local E2E proof</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07111f;--panel:#101f31;--line:#20364e;--text:#e8f1fb;--muted:#9bb0c7;--mint:#74f0c0;--blue:#80b9ff}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0,#123858 0,transparent 40%),var(--bg);font:18px/1.5 Inter,Segoe UI,Arial,sans-serif;color:var(--text)}main{width:1180px;margin:54px auto}.eyebrow{font-size:14px;letter-spacing:.18em;color:var(--mint);font-weight:700}h1{font-size:48px;line-height:1.1;margin:10px 0 8px}h2{font-size:21px;margin:0 0 14px}.sub{color:var(--muted);margin:0 0 32px}.badges{display:flex;gap:12px;margin:20px 0 24px}.badge,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px}.badge{padding:10px 16px;color:var(--mint);font-weight:700}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{padding:22px}.value{font-size:27px;font-weight:700;color:var(--mint)}.muted{color:var(--muted)}ol{padding-left:22px;margin:8px 0 0}li{margin:7px 0;color:var(--muted);font-size:15px}.hash{font:12px ui-monospace,Consolas,monospace;color:#c5d9ee;word-break:break-all}.footer{margin-top:20px;color:var(--muted);font-size:14px}.error{color:#ff9b9b}#caption{position:fixed;left:5%;right:5%;bottom:26px;text-align:center;font-size:23px;font-weight:700;color:white;text-shadow:0 2px 5px #000;background:#07111fe8;border:1px solid #38536e;border-radius:9px;padding:11px}
+  </style>
+</head>
+<body><main>
+  <div class="eyebrow">DORAHACKS FALLBACK · VERIFIABLE LOCAL EXECUTION</div>
+  <h1>AevumVeriPay</h1>
+  <p class="sub">A persistent local JSON-RPC chain executes the same Solidity contracts while QDay testnet faucet funding is unavailable.</p>
+  <div class="badges"><span class="badge" id="chain">Loading chain proof…</span><span class="badge" id="status">Loading transaction receipts…</span></div>
+  <div class="grid">
+    <section class="card"><h2>Deployed contracts</h2><p class="muted">Mock tUSD8 · 6 decimals</p><div class="hash" id="token"></div><p class="muted">AevumVeriPay</p><div class="hash" id="veripay"></div><p class="muted">Runtime bytecode</p><div class="value" id="bytecode"></div></section>
+    <section class="card"><h2>End-to-end outcome</h2><p class="muted">Merchant received</p><div class="value" id="balance"></div><p class="muted">Eight mined transactions · real JSON-RPC receipts</p><div class="value" id="txcount"></div></section>
+    <section class="card"><h2>Payment safety path</h2><ol><li>Register @veripay-demo payee</li><li>Grant scoped agent mandate</li><li>Create escrow invoice</li><li>Settle using signed EIP-3009 authorization</li><li>Release escrow to merchant</li><li>Create instant agent invoice</li><li>Pay as authorized agent</li><li>Revoke mandate kill-switch</li></ol></section>
+    <section class="card"><h2>Mined transaction IDs</h2><div id="transactions"></div></section>
+  </div>
+  <p class="footer">Chain 31337 · Shanghai EVM · Test-only Hardhat keys · No QDay testnet or real funds used · <span id="time"></span></p>
+</main><div id="caption" aria-live="polite"></div><script>
+const names={registerPayee:"Register payee",grantAgentMandate:"Grant agent mandate",createInvoice1:"Create escrow invoice",payInvoiceWithAuthorization:"Gasless EIP-3009 payment",releaseEscrow:"Release escrow",createInvoice2:"Create agent invoice",payInvoiceAsAgent:"Scoped agent payment",revokeAgentMandate:"Revoke mandate"};
+async function load(){const r=await fetch("../artifacts/local-e2e/transactions.json");if(!r.ok)throw Error("transactions.json missing; run npm run local:e2e first");const p=await r.json();if(p.chainId!==31337||Object.keys(p.txs||{}).length!==8)throw Error("Unexpected proof shape");document.querySelector("#chain").textContent=`CHAIN ${p.chainId} · LOCAL RPC`;document.querySelector("#status").textContent="8 TX HASHES RECORDED";document.querySelector("#token").textContent=p.tokenAddr;document.querySelector("#veripay").textContent=p.veripayAddr;document.querySelector("#bytecode").textContent=`${p.runtimeBytecodeBytes.toLocaleString()} bytes`;document.querySelector("#balance").textContent=`${p.merchantBalFormatted} tUSD8`;document.querySelector("#txcount").textContent=Object.keys(p.txs).length.toString();document.querySelector("#transactions").innerHTML=Object.entries(p.txs).map(([k,v])=>`<p><b>${names[k]}</b><br><span class="hash">${v}</span></p>`).join("");document.querySelector("#time").textContent=`Proof generated ${new Date(p.generatedAt).toISOString()}`;document.body.dataset.ready="true";const lines=["QDay testnet funding is unavailable. This demo uses a local chain.","A fresh Hardhat RPC node starts with test-only accounts.","The same Solidity contracts deploy to chain ID 31337.","Eight mined transactions execute the core payment flows.","EIP-3009 escrow release and scoped agent payment settle 0.35 tUSD8.","The owner revokes the mandate. Transaction hashes are shown on screen.","This is local evidence, not a deployment on QDay testnet."];let i=0;const caption=document.querySelector("#caption");caption.textContent=lines[0];setInterval(()=>{i=(i+1)%lines.length;caption.textContent=lines[i]},3600)}
+load().catch(e=>{document.querySelector("#status").textContent=e.message;document.querySelector("#status").className="error"});
+</script></body></html>

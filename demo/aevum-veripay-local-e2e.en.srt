@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:03,600
+QDay testnet funding is unavailable. This demo uses a local chain.
+
+2
+00:00:03,600 --> 00:00:07,200
+A fresh Hardhat RPC node starts with test-only accounts.
+
+3
+00:00:07,200 --> 00:00:10,800
+The same Solidity contracts deploy to chain ID 31337.
+
+4
+00:00:10,800 --> 00:00:14,400
+Eight mined transactions execute the core payment flows.
+
+5
+00:00:14,400 --> 00:00:18,000
+EIP-3009 escrow release and scoped agent payment settle 0.35 tUSD8.
+
+6
+00:00:18,000 --> 00:00:21,600
+The owner revokes the mandate. Transaction hashes are shown on screen.
+
+7
+00:00:21,600 --> 00:00:26,000
+This is local evidence, not a deployment on QDay testnet.
